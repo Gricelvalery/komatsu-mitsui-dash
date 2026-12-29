@@ -30,6 +30,7 @@ import {
   Car,
   Scan,
   Network,
+  BookOpen,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -77,6 +78,13 @@ const navigationItems: NavItem[] = [
     title: "Organigrama",
     icon: Network,
     href: "/organigrama",
+  },
+  {
+    title: "Biblioteca",
+    icon: BookOpen,
+    children: [
+      { title: "General", icon: FolderOpen, href: "/biblioteca/general" },
+    ],
   },
   {
     title: "KPI",

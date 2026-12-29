@@ -2,7 +2,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { DashboardSidebar } from "@/components/layout/DashboardSidebar";
 import { DashboardHeader } from "@/components/layout/DashboardHeader";
@@ -33,20 +33,29 @@ import SolpedDashboard from "./pages/SolpedDashboard";
 import Taxis from "./pages/Taxis";
 import Tiny from "./pages/Tiny";
 import Organigrama from "./pages/Organigrama";
+import Biblioteca from "./pages/Biblioteca";
 import { AuthProvider } from "@/hooks/useAuth";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { cn } from "@/lib/utils";
 
 const queryClient = new QueryClient();
 
-const AppLayout = ({ sidebarCollapsed, setSidebarCollapsed, children }: any) => (
-  <div className="flex min-h-screen w-full">
-    <DashboardSidebar collapsed={sidebarCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
-    <div className={cn("flex-1 transition-smooth", sidebarCollapsed ? "ml-16" : "ml-64")}>
-      {children}
+const AppLayout = ({ sidebarCollapsed, setSidebarCollapsed, children }: any) => {
+  const location = useLocation();
+  const isMobile = useIsMobile();
+  const isBibliotecaMobile = isMobile && location.pathname.startsWith("/biblioteca");
+  const isCollapsed = sidebarCollapsed || isBibliotecaMobile;
+
+  return (
+    <div className="flex min-h-screen w-full">
+      <DashboardSidebar collapsed={isCollapsed} onToggle={() => setSidebarCollapsed(!sidebarCollapsed)} />
+      <div className={cn("flex-1 transition-smooth", isCollapsed ? "ml-16" : "ml-64")}>
+        {children}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 const App = () => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -84,6 +93,7 @@ const App = () => {
                     <Route path="/taxis" element={<><DashboardHeader title="Gestión de Taxis" /><Taxis /></>} />
                     <Route path="/tiny" element={<><DashboardHeader title="Tiny - Control de Herramientas" /><Tiny /></>} />
                     <Route path="/organigrama" element={<><DashboardHeader title="Organigrama" /><Organigrama /></>} />
+                    <Route path="/biblioteca/general" element={<><DashboardHeader title="Biblioteca" /><Biblioteca /></>} />
                     <Route path="/solpeds/aprobaciones" element={<ProtectedRoute><><DashboardHeader title="SOLPEDs - Aprobaciones" /><SolpedAprobaciones /></></ProtectedRoute>} />
                     <Route path="/solpeds/dashboard" element={<ProtectedRoute><><DashboardHeader title="SOLPEDs - Dashboard Ejecutivo" /><SolpedDashboard /></></ProtectedRoute>} />
                     <Route path="/presupuestos" element={<ProtectedRoute><><DashboardHeader title="Presupuestos por Proyecto" /><Presupuestos /></></ProtectedRoute>} />
