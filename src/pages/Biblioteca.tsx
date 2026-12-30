@@ -11,7 +11,6 @@ import {
   Search,
   Trash2,
   Upload,
-  X,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
@@ -127,7 +126,11 @@ const Biblioteca = () => {
   const showSharePointFiles = Boolean(activeFolder || sharePointSearch.trim());
   const filteredUploads = uploadedFiles.filter((file) => file.name.toLowerCase().includes(uploadsSearch.trim().toLowerCase()));
 
-  const openSharePointPdf = (file: SharePointPdf) => setActivePdf({ name: file.name, url: samplePdfUrl });
+  const openSharePointPdf = (file: SharePointPdf) => {
+    setPageCount(0);
+    setZoom(1);
+    setActivePdf({ name: file.name, url: samplePdfUrl });
+  };
 
   const openUploadedPdf = (file: UploadedPdf) => {
     const url = getFileUrl(file.id);
@@ -135,6 +138,8 @@ const Biblioteca = () => {
       toast.error("No se pudo abrir el archivo", { description: "Vuelve a cargar el PDF e inténtalo otra vez." });
       return;
     }
+    setPageCount(0);
+    setZoom(1);
     setActivePdf({ name: file.name, url });
   };
 
@@ -144,7 +149,7 @@ const Biblioteca = () => {
     const rejected: string[] = [];
 
     files.forEach((file) => {
-      const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+      const isPdf = file.name.toLowerCase().endsWith(".pdf") && (!file.type || file.type === "application/pdf");
       if (!isPdf) rejected.push(`${file.name}: solo se permiten archivos PDF.`);
       else if (file.size > MAX_PDF_SIZE) rejected.push(`${file.name}: supera el límite de 50 MB.`);
       else validFiles.push(file);

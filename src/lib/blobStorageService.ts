@@ -28,7 +28,7 @@ export async function uploadFile(
   onProgress?: (progress: number) => void,
 ): Promise<UploadedPdf> {
   const hasPdfExtension = file.name.toLowerCase().endsWith(".pdf");
-  if (file.type !== "application/pdf" && !hasPdfExtension) {
+  if (!hasPdfExtension || (file.type && file.type !== "application/pdf")) {
     throw new Error("Solo se permiten archivos PDF.");
   }
   if (file.size > MAX_PDF_SIZE) {
